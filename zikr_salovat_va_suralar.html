@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zikr, Salovat va Suralar — Ma'naviy Maskani</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Amiri (for Arabic), and Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Tone.js for gentle acoustic feedback without external URLs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            900: '#043927',
+                            950: '#02261a',
+                        },
+                        gold: {
+                            400: '#e2b857',
+                            500: '#d4af37',
+                            600: '#b59224',
+                        },
+                        cream: {
+                            50: '#fdfcf8',
+                            100: '#f9f6ee',
+                            200: '#f2ecdc',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        arabic: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Subtle Islamic geometric pattern overlay */
+        .islamic-pattern {
+            background-color: #043927;
+            background-image: radial-gradient(#d4af37 0.75px, transparent 0.75px), radial-gradient(#d4af37 0.75px, #043927 0.75px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+        .arabic-text {
+            font-family: 'Amiri', serif;
+            line-height: 2.1;
+            direction: rtl;
+        }
+        /* Ripple effect for Tasbih button */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.12); opacity: 0; }
+            100% { transform: scale(1.12); opacity: 0; }
+        }
+        .tasbih-ring {
+            animation: pulse-ring 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+    </style>
+</head>
+<body class="bg-cream-50 text-slate-800 font-sans antialiased selection:bg-emerald-900 selection:text-gold-400">
+
+    <!-- Custom Toast / Message Notification (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header / Hero Banner -->
+    <header class="relative bg-emerald-900 text-cream-50 overflow-hidden shadow-lg border-b-4 border-gold-500">
+        <!-- Decorative SVG Geometric Accent -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="star-pattern" width="60" height="60" patternUnits="userSpaceOnUse">
+                        <path d="M30 0 L37 23 L60 30 L37 37 L30 60 L23 37 L0 30 L23 23 Z" fill="none" stroke="#d4af37" stroke-width="1"/>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#star-pattern)" />
+            </svg>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 relative z-10 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-950/70 border border-gold-500/40 text-gold-400 text-xs sm:text-sm font-medium mb-4">
+                <span>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
+            </div>
+            <h1 class="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-white mb-3">
+                Zikr, Salovat va Suralar
+            </h1>
+            <p class="max-w-2xl mx-auto text-emerald-100/90 text-sm sm:text-base leading-relaxed">
+                Kundalik tasbeh va zikrlar, muborak salovatlar, qisqa suralar hamda Shayx Nuriddin hoji domla ma’ruzalari va ma’naviy nasihatlari jamlanmasi.
+            </p>
+        </div>
+
+        <!-- Sticky Navigation Tabs -->
+        <nav class="bg-emerald-950/90 backdrop-blur-md border-t border-emerald-800/80">
+            <div class="max-w-6xl mx-auto px-2 sm:px-6 flex justify-center sm:justify-center overflow-x-auto no-scrollbar">
+                <div class="flex space-x-1 sm:space-x-4 py-2.5" role="tablist">
+                    <button onclick="switchTab('tasbih')" id="tab-tasbih" role="tab" aria-selected="true"
+                        class="nav-tab active-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-gold-500 text-emerald-950 shadow-md">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7v5l3 3"/></svg>
+                        <span>Sanoq / Son</span>
+                    </button>
+                    <button onclick="switchTab('asmaul-husna')" id="tab-asmaul-husna" role="tab" aria-selected="false"
+                        class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-emerald-100 hover:bg-emerald-800/60 transition-all duration-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                        <span>99 Go'zal Ism</span>
+                    </button>
+                    <button onclick="switchTab('suralar')" id="tab-suralar" role="tab" aria-selected="false"
+                        class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-emerald-100 hover:bg-emerald-800/60 transition-all duration-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        <span>Salovat va Suralar</span>
+                    </button>
+                    <button onclick="switchTab('maruzalar')" id="tab-maruzalar" role="tab" aria-selected="false"
+                        class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-emerald-100 hover:bg-emerald-800/60 transition-all duration-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Domla Ma'ruzalari</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 min-h-[70vh]">
+
+        <!-- ========================================================= -->
+        <!-- SECTION 1: INTERACTIVE DIGITAL TASBIH (ZIKR COUNTER)      -->
+        <!-- ========================================================= -->
+        <section id="section-tasbih" class="tab-section space-y-8 animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Left Column: Preset Zikr Selector -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-sm border border-cream-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="font-serif text-xl font-bold text-emerald-950">Zikrni tanlang</h2>
+                        <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">Kundalik zikrlar</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-4">Zikr turini tanlaganingizda o‘qilishi va ma’nosi avtomatik yangilanadi.</p>
+                    
+                    <div id="zikr-presets-list" class="space-y-2.5">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive Tasbih Counter Card -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-gold-500/30 relative overflow-hidden">
+                    <!-- Top Controls: Target & Sound/Vibration -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-cream-200">
+                        <!-- Target Selector -->
+                        <div class="flex flex-wrap items-center gap-1.5 bg-cream-100 p-1 rounded-xl border border-cream-200">
+                            <span class="text-xs font-medium text-slate-500 px-2">Maqsad:</span>
+                            <button onclick="setTarget(33)" id="target-33" class="target-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-900 text-white transition">33</button>
+                            <button onclick="setTarget(99)" id="target-99" class="target-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-cream-200 transition">99</button>
+                            <button onclick="setTarget(100)" id="target-100" class="target-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-cream-200 transition">100</button>
+                            <button onclick="setTarget(0)" id="target-0" class="target-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-cream-200 transition">∞ Cheksiz</button>
+                            <div class="flex items-center gap-1 pl-1">
+                                <input type="number" id="custom-target-input" min="1" max="100000" placeholder="Son"
+                                    aria-label="Maxsus maqsad soni"
+                                    class="w-16 px-2 py-1 rounded-lg text-xs font-semibold bg-white border border-cream-200 text-emerald-950 focus:outline-none focus:border-gold-500"
+                                    onkeydown="if (event.key === 'Enter') { applyCustomTarget(); }">
+                                <button onclick="applyCustomTarget()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-gold-500/20 text-emerald-950 hover:bg-gold-500/35 transition">
+                                    Qo'llash
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Sound / Vibration, Undo & Reset Buttons -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="toggleFeedback()" id="feedback-toggle-btn" title="Ovoz va tebranishni yoqish/o'chirish"
+                                class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 transition">
+                                <svg id="icon-sound-on" class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                                <svg id="icon-sound-off" class="w-4 h-4 text-slate-400 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+                                <span id="feedback-label">Ovoz: Yoniq</span>
+                            </button>
+
+                            <button onclick="undoLastCount()" id="undo-count-btn" title="Oxirgi sanashni qaytarish"
+                                class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-cream-100 text-slate-700 border border-cream-200 hover:bg-cream-200 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+                                <span>Qaytarish</span>
+                            </button>
+
+                            <button onclick="openResetConfirm()" title="Hisobni nolga tushirish"
+                                class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                <span>Nolga tushirish</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Inline Reset Confirmation Banner (No alert/confirm used) -->
+                    <div id="reset-confirm-bar" class="hidden mt-4 p-3 rounded-2xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs sm:text-sm font-medium text-amber-900">Joriy tasbeh hisobini nolga tushirasizmi?</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="confirmReset()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition">Ha, nolga tushirish</button>
+                            <button onclick="cancelReset()" class="px-3 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 text-xs font-medium hover:bg-slate-50 transition">Bekor qilish</button>
+                        </div>
+                    </div>
+
+                    <!-- Selected Zikr Display -->
+                    <div class="text-center my-6 space-y-2 bg-cream-50 p-5 rounded-2xl border border-cream-200">
+                        <p id="active-zikr-arabic" class="arabic-text text-3xl sm:text-4xl font-bold text-emerald-950">سُبْحَانَ اللَّهِ</p>
+                        <h3 id="active-zikr-translit" class="text-lg sm:text-xl font-bold text-emerald-900">Subhanalloh</h3>
+                        <p id="active-zikr-meaning" class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">Alloh barcha nuqson va kamchiliklardan pokdir.</p>
+                    </div>
+
+                    <!-- Circular Progress & Big Tap Button -->
+                    <div class="flex flex-col items-center justify-center my-6">
+                        <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
+                            <!-- Outer subtle pulse ring -->
+                            <div class="absolute inset-2 rounded-full border-2 border-gold-400/40 tasbih-ring pointer-events-none"></div>
+                            
+                            <!-- SVG Progress Ring -->
+                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="52" fill="none" stroke="#f2ecdc" stroke-width="7" />
+                                <circle id="progress-circle" cx="60" cy="60" r="52" fill="none" stroke="#d4af37" stroke-width="7"
+                                    stroke-dasharray="326.72" stroke-dashoffset="326.72" stroke-linecap="round" class="transition-all duration-300" />
+                            </svg>
+
+                            <!-- Main Interactive Tap Circle -->
+                            <button onclick="incrementTasbih()" id="tasbih-tap-btn"
+                                class="absolute inset-5 rounded-full bg-gradient-to-br from-emerald-800 via-emerald-900 to-emerald-950 text-white shadow-xl hover:shadow-2xl active:scale-95 transition-all duration-150 flex flex-col items-center justify-center border-4 border-gold-500/60 select-none cursor-pointer focus:outline-none focus:ring-4 focus:ring-gold-400/50">
+                                <span id="tasbih-count" class="text-5xl sm:text-6xl font-bold tracking-tight text-white">0</span>
+                                <span id="tasbih-target-display" class="text-xs sm:text-sm font-medium text-gold-400 mt-1">/ 33</span>
+                                <span class="text-[11px] uppercase tracking-widest text-emerald-200/70 mt-2">Bosish (Zikr)</span>
+                            </button>
+                        </div>
+
+                        <!-- Explicit +/- Step Controls -->
+                        <div class="flex items-center gap-4 mt-5">
+                            <button onclick="decrementTasbih()" id="tasbih-minus-btn" aria-label="Sanoqni 1 ga kamaytirish"
+                                class="w-12 h-12 rounded-2xl bg-cream-100 hover:bg-cream-200 active:scale-95 text-emerald-950 border border-cream-200 font-bold text-xl flex items-center justify-center transition shadow-sm">
+                                −
+                            </button>
+                            <span class="text-xs font-medium text-slate-500">Qo'lda boshqarish: <strong class="text-emerald-950">-1 / +1</strong></span>
+                            <button onclick="incrementTasbih()" id="tasbih-plus-btn" aria-label="Sanoqni 1 ga oshirish"
+                                class="w-12 h-12 rounded-2xl bg-emerald-900 hover:bg-emerald-800 active:scale-95 text-gold-400 border border-gold-500/40 font-bold text-xl flex items-center justify-center transition shadow-sm">
+                                +
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Session Stats Footer -->
+                    <div class="grid grid-cols-2 gap-4 pt-4 border-t border-cream-200 text-center">
+                        <div class="bg-cream-50 rounded-2xl p-3 border border-cream-200">
+                            <p class="text-xs text-slate-500">Yakunlangan davralar</p>
+                            <p id="completed-rounds" class="text-xl font-bold text-emerald-900 mt-0.5">0</p>
+                        </div>
+                        <div class="bg-cream-50 rounded-2xl p-3 border border-cream-200">
+                            <p class="text-xs text-slate-500">Jami zikrlar soni</p>
+                            <p id="total-zikr-count" class="text-xl font-bold text-gold-600 mt-0.5">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 1B: ALLOHNING 99 GO'ZAL ISMI (ASMAUL HUSNA)        -->
+        <!-- ========================================================= -->
+        <section id="section-asmaul-husna" class="tab-section hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-cream-200 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-serif text-2xl font-bold text-emerald-950">Allohning 99 Go‘zal Ismi (Asmaul Husna)</h2>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Raqam, arabcha yozuv, o‘zbekcha o‘qilishi yoki ma’nosi bo‘yicha qidiring; istagan ismingizni zikr sifatida tanlang yoki nusxalang.
+                        </p>
+                    </div>
+                    <span id="asma-count-badge" class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-semibold shrink-0">
+                        99 ta ism ko‘rsatilmoqda
+                    </span>
+                </div>
+
+                <!-- Search Input & Theme Filter Pills -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-2">
+                    <div class="lg:col-span-5 relative">
+                        <input type="text" id="asma-search-input" oninput="renderAsmaulHusna()"
+                            placeholder="Masalan: 1, Rahmon, Al-Alim, O‘ta mehribon..."
+                            class="w-full px-4 py-2.5 rounded-2xl bg-cream-50 border border-cream-200 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-gold-500">
+                    </div>
+                    <div class="lg:col-span-7 flex flex-wrap items-center gap-2">
+                        <button onclick="setAsmaTheme('all')" id="asma-theme-all" class="asma-theme-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-900 text-white transition">Barchasi (99)</button>
+                        <button onclick="setAsmaTheme('rahmat')" id="asma-theme-rahmat" class="asma-theme-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cream-100 text-slate-700 hover:bg-cream-200 transition">Rahmat va Mehribonlik</button>
+                        <button onclick="setAsmaTheme('qudrat')" id="asma-theme-qudrat" class="asma-theme-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cream-100 text-slate-700 hover:bg-cream-200 transition">Qudrat va Mulk</button>
+                        <button onclick="setAsmaTheme('ilm')" id="asma-theme-ilm" class="asma-theme-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cream-100 text-slate-700 hover:bg-cream-200 transition">Ilm va Hikmat</button>
+                        <button onclick="setAsmaTheme('magfirat')" id="asma-theme-magfirat" class="asma-theme-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cream-100 text-slate-700 hover:bg-cream-200 transition">Mag‘firat va Hidayat</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 99 Names Grid -->
+            <div id="asma-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Rendered dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 2: SALOVATLAR VA QISQA SURALAR                    -->
+        <!-- ========================================================= -->
+        <section id="section-suralar" class="tab-section hidden space-y-6">
+            <!-- Section Header & Filter Pills -->
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-cream-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-serif text-2xl font-bold text-emerald-950">Salovatlar va Suralar</h2>
+                    <p class="text-sm text-slate-600 mt-1">Arabcha asl matni, o‘zbekcha o‘qilishi (transkripsiya) va ma’nolari tarjimasi.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterTexts('all')" id="filter-all" class="filter-pill px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-900 text-white transition">Barchasi</button>
+                    <button onclick="filterTexts('salovat')" id="filter-salovat" class="filter-pill px-4 py-2 rounded-xl text-xs font-semibold bg-cream-100 text-slate-700 hover:bg-cream-200 transition">Salovatlar</button>
+                    <button onclick="filterTexts('sura')" id="filter-sura" class="filter-pill px-4 py-2 rounded-xl text-xs font-semibold bg-cream-100 text-slate-700 hover:bg-cream-200 transition">Suralar</button>
+                </div>
+            </div>
+
+            <!-- Cards Grid -->
+            <div id="texts-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Rendered dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 3: SHAYX NURIDDIN HOJI DOMLA MA'RUZALARI           -->
+        <!-- ========================================================= -->
+        <section id="section-maruzalar" class="tab-section hidden space-y-8">
+            <!-- Intro Banner -->
+            <div class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-850 rounded-3xl p-6 sm:p-8 text-white shadow-md border border-gold-500/30">
+                <div class="max-w-3xl">
+                    <span class="inline-block px-3 py-1 rounded-full bg-gold-500/20 text-gold-400 text-xs font-semibold mb-3">Ma’naviyat va Ma’rifat</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold mb-2">Shayx Nuriddin hoji domla ma’ruzalari va masalalar</h2>
+                    <p class="text-emerald-100/90 text-sm sm:text-base leading-relaxed">
+                        O‘zbekiston musulmonlari idorasi raisi, muftiy Shayx Nuriddin Xoliqnazarov hazratlarining qalb xotirjamligi, zikr fazilati, oila mustahkamligi va ibodat odoblariga bag‘ishlangan sara suhbatlari.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Curated YouTube Videos Grid -->
+            <div>
+                <h3 class="font-serif text-xl font-bold text-emerald-950 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-6 rounded-full bg-gold-500 inline-block"></span>
+                    <span>Tanlangan Video Ma’ruzalar (YouTube)</span>
+                </h3>
+                <div id="videos-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- Spiritual Takeaways & Q&A Accordion -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-cream-200">
+                <h3 class="font-serif text-xl font-bold text-emerald-950 mb-2">Asosiy Ma’naviy Xulosalar va Masalalar</h3>
+                <p class="text-sm text-slate-600 mb-6">Domlaning ma’ruzalarida ko‘p ta’kidlanadigan hayotiy va shar’iy mavzularning qisqacha mazmuni:</p>
+                
+                <div id="qa-accordion" class="space-y-3">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-emerald-950 text-emerald-200/80 border-t border-emerald-900 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div>
+                <p class="font-serif text-lg font-bold text-white">Zikr, Salovat va Suralar</p>
+                <p class="text-xs text-emerald-300/70 mt-1">Alloh barcha ibodat va zikrlarimizni O‘z dargohida qabul aylasin.</p>
+            </div>
+            <div class="text-xs text-emerald-300/70">
+                <span>Islomiy ma’rifiy veb-ilova • 2026</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // ==========================================
+        // 1. DATA DEFINITIONS (UZBEK CONTENT)
+        // ==========================================
+        const asmaulHusnaList = [
+            { num: 1, arabic: 'ٱلرَّحْمَٰنُ', translit: 'Ar-Rohman', meaning: 'Barcha maxluqotlarga cheksiz rahm-shafqat va ne’mat beruvchi Zot', theme: 'rahmat' },
+            { num: 2, arabic: 'ٱلرَّحِيمُ', translit: 'Ar-Rohiym', meaning: 'Mo‘minlarga alohida va doimiy rahmli Zot', theme: 'rahmat' },
+            { num: 3, arabic: 'ٱلْمَلِكُ', translit: 'Al-Malik', meaning: 'Borliqning haqiqiy Podshohi va yagona Egasi', theme: 'qudrat' },
+            { num: 4, arabic: 'ٱلْقُدُّوسُ', translit: 'Al-Quddus', meaning: 'Barcha nuqson va kamchiliklardan mutlaq pok Zot', theme: 'qudrat' },
+            { num: 5, arabic: 'ٱلسَّلَامُ', translit: 'As-Salam', meaning: 'Tinchlik, salomatlik va omonlik manbai', theme: 'rahmat' },
+            { num: 6, arabic: 'ٱلْمُؤْمِنُ', translit: 'Al-Mu’min', meaning: 'Omonlik beruvchi, imon ato etuvchi va haqni tasdiqlovchi Zot', theme: 'rahmat' },
+            { num: 7, arabic: 'ٱلْمُهَيْمِنُ', translit: 'Al-Muhaymin', meaning: 'Hamma narsani kuzatib, saqlab va boshqarib turuvchi Zot', theme: 'qudrat' },
+            { num: 8, arabic: 'ٱلْعَزِيزُ', translit: 'Al-Aziyz', meaning: 'G‘olib, qudrati cheksiz va hech kim yenga olmaydigan Zot', theme: 'qudrat' },
+            { num: 9, arabic: 'ٱلْجَبَّارُ', translit: 'Al-Jabbor', meaning: 'Qudrati ustun, ishlarni isloh etuvchi va qalblarga taskin beruvchi Zot', theme: 'qudrat' },
+            { num: 10, arabic: 'ٱلْمُتَكَبِّرُ', translit: 'Al-Mutakabbir', meaning: 'Ulug‘lik va buyuklikda yagona bo‘lgan Zot', theme: 'qudrat' },
+            { num: 11, arabic: 'ٱلْخَالِقُ', translit: 'Al-Xoliq', meaning: 'Barcha maxluqotlarni yo‘qdan bor qilib yaratuvchi Zot', theme: 'qudrat' },
+            { num: 12, arabic: 'ٱلْبَارِئُ', translit: 'Al-Bari’', meaning: 'Yaratilgan narsalarni o‘zaro mutanosib va nuqsonsiz vujudga keltiruvchi Zot', theme: 'qudrat' },
+            { num: 13, arabic: 'ٱلْمُصَوِّرُ', translit: 'Al-Musovvir', meaning: 'Har bir maxluqqa o‘ziga xos go‘zal shakl va surat beruvchi Zot', theme: 'qudrat' },
+            { num: 14, arabic: 'ٱلْغَفَّارُ', translit: 'Al-G‘affor', meaning: 'Gunohlarni ko‘plab kechiruvchi va ayblarni yashiruvchi Zot', theme: 'magfirat' },
+            { num: 15, arabic: 'ٱلْقَهَّارُ', translit: 'Al-Qahhor', meaning: 'Barcha narsani o‘z hukmi va qudratiga bo‘ysundiruvchi Zot', theme: 'qudrat' },
+            { num: 16, arabic: 'ٱلْوَهَّابُ', translit: 'Al-Vahhob', meaning: 'Evazsiz va mo‘l-ko‘l ne’matlar in’om etuvchi Zot', theme: 'rahmat' },
+            { num: 17, arabic: 'ٱلرَّزَّاقُ', translit: 'Ar-Rozzoq', meaning: 'Barcha tirik mavjudotga rizq beruvchi Zot', theme: 'rahmat' },
+            { num: 18, arabic: 'ٱلْفَتَّاحُ', translit: 'Al-Fattoh', meaning: 'Rahmat va yaxshilik eshiklarini ochuvchi, haq hukm chiqaruvchi Zot', theme: 'magfirat' },
+            { num: 19, arabic: 'ٱلْعَلِيمُ', translit: 'Al-Aliym', meaning: 'Oshkoru yashirin barcha narsani mukammal biluvchi Zot', theme: 'ilm' },
+            { num: 20, arabic: 'ٱلْقَابِضُ', translit: 'Al-Qobiz', meaning: 'Rizqni yoki ruhlarni o‘z hikmati bilan qabz etuvchi (tutuuvchi) Zot', theme: 'qudrat' },
+            { num: 21, arabic: 'ٱلْبَاسِطُ', translit: 'Al-Bosit', meaning: 'Rizqni va rahmatni keng qilib yoyib beruvchi Zot', theme: 'rahmat' },
+            { num: 22, arabic: 'ٱلْخَافِضُ', translit: 'Al-Xofiz', meaning: 'Kibrli va zolim kimsalarni pasaytiruvchi Zot', theme: 'qudrat' },
+            { num: 23, arabic: 'ٱلرَّافِعُ', translit: 'Ar-Rofi’', meaning: 'Solih bandalar va haq ahli martabasini yuksaltiruvchi Zot', theme: 'magfirat' },
+            { num: 24, arabic: 'ٱلْمُعِزُّ', translit: 'Al-Mu’izz', meaning: 'Xohlagan bandasiga izzat va sharaf ato etuvchi Zot', theme: 'qudrat' },
+            { num: 25, arabic: 'ٱلْمُذِلُّ', translit: 'Al-Muzill', meaning: 'Haddidan oshganlarni xorlikka duchor qiluvchi Zot', theme: 'qudrat' },
+            { num: 26, arabic: 'ٱلسَّمِيعُ', translit: 'As-Samiy’', meaning: 'Har bir tovush va pichirlangan duoni eshituvchi Zot', theme: 'ilm' },
+            { num: 27, arabic: 'ٱلْبَصِيرُ', translit: 'Al-Basiyr', meaning: 'Har bir narsani barcha tafsilotlari bilan ko‘rib turuvchi Zot', theme: 'ilm' },
+            { num: 28, arabic: 'ٱلْحَكَمُ', translit: 'Al-Hakam', meaning: 'Eng adolatli Hakam va barcha ishlarning hukmronlik markazi', theme: 'ilm' },
+            { num: 29, arabic: 'ٱلْعَدْلُ', translit: 'Al-Adl', meaning: 'Mutlaq adolatli Zot, hech kimga zarracha zulm qilmaydi', theme: 'ilm' },
+            { num: 30, arabic: 'ٱللَّطِيفُ', translit: 'Al-Latiyf', meaning: 'Bandalariga nihoyatda lutf-marhamatli va nozik ishlarni biluvchi Zot', theme: 'rahmat' },
+            { num: 31, arabic: 'ٱلْخَبِيرُ', translit: 'Al-Xobiyr', meaning: 'Ichki sirlar va barcha holatlardan to‘liq xabardor Zot', theme: 'ilm' },
+            { num: 32, arabic: 'ٱلْحَلِيمُ', translit: 'Al-Haliym', meaning: 'Jazo berishga shoshilmaydigan, nihoyatda halim va mulohazali Zot', theme: 'magfirat' },
+            { num: 33, arabic: 'ٱلْعَظِيمُ', translit: 'Al-Aziym', meaning: 'Zoti va sifatlari benihoya ulug‘ va buyuk Zot', theme: 'qudrat' },
+            { num: 34, arabic: 'ٱلْغَفُورُ', translit: 'Al-G‘ofur', meaning: 'Tavba qilganlarning gunohlarini kechiruvchi va mag‘firatli Zot', theme: 'magfirat' },
+            { num: 35, arabic: 'ٱلشَّكُورُ', translit: 'Ash-Shakur', meaning: 'Ozgina yaxshi amalga ham ulkan ajr va savob beruvchi Zot', theme: 'rahmat' },
+            { num: 36, arabic: 'ٱلْعَلِيُّ', translit: 'Al-Aliyy', meaning: 'Barcha narsadan yuksak va martabasi eng oliy Zot', theme: 'qudrat' },
+            { num: 37, arabic: 'ٱلْكَبِيرُ', translit: 'Al-Kabiyr', meaning: 'Eng katta va buyuklikda tengi bo‘lmagan Zot', theme: 'qudrat' },
+            { num: 38, arabic: 'ٱلْحَفِيظُ', translit: 'Al-Hafiyz', meaning: 'Osmonlar, yer va barcha maxluqotlarni muhofaza qiluvchi Zot', theme: 'qudrat' },
+            { num: 39, arabic: 'ٱلْمُقِيتُ', translit: 'Al-Muqiyt', meaning: 'Rizq va quvvat yetkazuvchi, hamma narsaga qodir Zot', theme: 'rahmat' },
+            { num: 40, arabic: 'ٱلْحَسِيبُ', translit: 'Al-Hasiyb', meaning: 'Bandalariga kifoya qiluvchi va hisob-kitobni mukammal qiluvchi Zot', theme: 'ilm' },
+            { num: 41, arabic: 'ٱلْجَلِيلُ', translit: 'Al-Jaliyl', meaning: 'Ulug‘lik, salobat va fazilat sohibi bo‘lgan Zot', theme: 'qudrat' },
+            { num: 42, arabic: 'ٱلْكَرِيمُ', translit: 'Al-Kariym', meaning: 'Saxovati cheksiz, karamli va fazli ulug‘ Zot', theme: 'rahmat' },
+            { num: 43, arabic: 'ٱلرَّقِيبُ', translit: 'Ar-Roqiyb', meaning: 'Har bir amalni doimiy kuzatib va nazorat qilib turuvchi Zot', theme: 'ilm' },
+            { num: 44, arabic: 'ٱلْمُجِيبُ', translit: 'Al-Mujiyb', meaning: 'Duo qiluvchilarning iltijosini ijobat etuvchi Zot', theme: 'rahmat' },
+            { num: 45, arabic: 'ٱلْوَاسِعُ', translit: 'Al-Vasi’', meaning: 'Rahmati, ilmi va qudrati hamma narsani qamrab olgan Zot', theme: 'rahmat' },
+            { num: 46, arabic: 'ٱلْحَكِيمُ', translit: 'Al-Hakiym', meaning: 'Har bir ishni hikmat va to‘g‘ri tadbir bilan bajaruvchi Zot', theme: 'ilm' },
+            { num: 47, arabic: 'ٱلْوَدُودُ', translit: 'Al-Vadud', meaning: 'Solih bandalarini chin dildan sevuvchi va sevimli Zot', theme: 'rahmat' },
+            { num: 48, arabic: 'ٱلْمَجِيدُ', translit: 'Al-Majiyd', meaning: 'Shon-shuhrati, ulug‘ligi va ehsani benihoya ko‘p Zot', theme: 'qudrat' },
+            { num: 49, arabic: 'ٱلْبَاعِثُ', translit: 'Al-Ba’is', meaning: 'Qiyomatda bandalarni qayta tiriltiruvchi va elchilar yuboruvchi Zot', theme: 'qudrat' },
+            { num: 50, arabic: 'ٱلشَّهِيدُ', translit: 'Ash-Shahiyd', meaning: 'Barcha narsaga guvoh bo‘lib turuvchi Zot', theme: 'ilm' },
+            { num: 51, arabic: 'ٱلْحَقُّ', translit: 'Al-Haqq', meaning: 'O‘zi ham, so‘zi ham, va’dasi ham mutlaq haqiqat bo‘lgan Zot', theme: 'ilm' },
+            { num: 52, arabic: 'ٱلْوَكِيلُ', translit: 'Al-Vakiyl', meaning: 'Barcha ishlar topshiriladigan va eng ishonchli tayanch bo‘lgan Zot', theme: 'qudrat' },
+            { num: 53, arabic: 'ٱلْقَوِيُّ', translit: 'Al-Qoviyy', meaning: 'Quvvati bitmas-tuganmas, mutlaq kuchli Zot', theme: 'qudrat' },
+            { num: 54, arabic: 'ٱلْمَتِينُ', translit: 'Al-Matiyn', meaning: 'Qudrati mustahkam va metin bo‘lgan Zot', theme: 'qudrat' },
+            { num: 55, arabic: 'ٱلْوَلِيُّ', translit: 'Al-Valiyy', meaning: 'Mo‘minlarning do‘sti, homiysi va yordamchisi', theme: 'rahmat' },
+            { num: 56, arabic: 'ٱلْحَمِيدُ', translit: 'Al-Hamiyd', meaning: 'Har qanday holatda barcha hamd va maqtovlarga sazovor Zot', theme: 'rahmat' },
+            { num: 57, arabic: 'ٱلْمُحْصِيُ', translit: 'Al-Muhsiy', meaning: 'Barcha narsani hisobga oluvchi va sanog‘ini biluvchi Zot', theme: 'ilm' },
+            { num: 58, arabic: 'ٱلْمُبْدِئُ', translit: 'Al-Mubdi’', meaning: 'Maxluqotlarni ilk bor paydo qilib boshlagan Zot', theme: 'qudrat' },
+            { num: 59, arabic: 'ٱلْمُعِيدُ', translit: 'Al-Mu’iyd', meaning: 'Yaratilgan narsalarni qayta vujudga keltiruvchi Zot', theme: 'qudrat' },
+            { num: 60, arabic: 'ٱلْمُحْيِي', translit: 'Al-Muhyiy', meaning: 'Hayot va jon beruvchi, qalblarni imon bilan tiriltiruvchi Zot', theme: 'rahmat' },
+            { num: 61, arabic: 'ٱلْمُمِيتُ', translit: 'Al-Mumiyt', meaning: 'Har bir jonga ajal va o‘limni taqdir etuvchi Zot', theme: 'qudrat' },
+            { num: 62, arabic: 'ٱلْحَيُّ', translit: 'Al-Hayy', meaning: 'Abadiy tirik, o‘lim va zavol bilmaydigan Zot', theme: 'qudrat' },
+            { num: 63, arabic: 'ٱلْقَيُّومُ', translit: 'Al-Qoyyum', meaning: 'O‘zi mustaqil turuvchi va butun borliqni qoim saqlovchi Zot', theme: 'qudrat' },
+            { num: 64, arabic: 'ٱلْوَاجِدُ', translit: 'Al-Vajid', meaning: 'Xohlagan narsasini topuvchi va hech narsaga muhtoj bo‘lmagan Zot', theme: 'qudrat' },
+            { num: 65, arabic: 'ٱلْمَاجِدُ', translit: 'Al-Majiyd', meaning: 'Ulug‘lik va saxovatda tengsiz Zot', theme: 'rahmat' },
+            { num: 66, arabic: 'ٱلْوَاحِدُ', translit: 'Al-Vahid', meaning: 'Zoti va sifatlarida yagona, bo‘linmas Zot', theme: 'qudrat' },
+            { num: 67, arabic: 'ٱلْأَحَدُ', translit: 'Al-Ahad', meaning: 'Sherigi va o‘xshashi yo‘q yagona Zot', theme: 'qudrat' },
+            { num: 68, arabic: 'ٱلصَّمَدُ', translit: 'As-Somad', meaning: 'Barcha maxluqotlar hojatini so‘raydigan, O‘zi esa hech kimga muhtoj bo‘lmagan Zot', theme: 'magfirat' },
+            { num: 69, arabic: 'ٱلْقَادِرُ', translit: 'Al-Qodir', meaning: 'Har bir narsaga to‘liq qodir bo‘lgan Zot', theme: 'qudrat' },
+            { num: 70, arabic: 'ٱلْمُقْتَدِرُ', translit: 'Al-Muqtadir', meaning: 'Qudrati nihoyatda komil va ustun bo‘lgan Zot', theme: 'qudrat' },
+            { num: 71, arabic: 'ٱلْمُقَدِّمُ', translit: 'Al-Muqoddim', meaning: 'Xohlagan zot va ishlarni oldinga o‘tkazuvchi Zot', theme: 'magfirat' },
+            { num: 72, arabic: 'ٱلْمُؤَخِّرُ', translit: 'Al-Mu’axxir', meaning: 'Xohlagan narsani o‘z vaqtiga kechiktiruvchi Zot', theme: 'ilm' },
+            { num: 73, arabic: 'ٱلْأَوَّلُ', translit: 'Al-Avval', meaning: 'Hamma narsadan avval bo‘lgan, ibtidosi yo‘q Zot', theme: 'qudrat' },
+            { num: 74, arabic: 'ٱلْآخِرُ', translit: 'Al-Axir', meaning: 'Hamma narsa yo‘qolganda ham boqiy qoluvchi, intihosi yo‘q Zot', theme: 'qudrat' },
+            { num: 75, arabic: 'ٱلظَّاهِرُ', translit: 'Az-Zohir', meaning: 'Dalillari va qudrat alomatlari bilan ochiq-oydin namoyon bo‘lgan Zot', theme: 'ilm' },
+            { num: 76, arabic: 'ٱلْبَاطِنُ', translit: 'Al-Botin', meaning: 'Zotining haqiqati ko‘zlardan pinhon, barcha yashirin ishlarni biluvchi Zot', theme: 'ilm' },
+            { num: 77, arabic: 'ٱلْوَالِي', translit: 'Al-Valiy', meaning: 'Barcha ishlarni boshqaruvchi va hokimiyat egasi', theme: 'qudrat' },
+            { num: 78, arabic: 'ٱلْمُتَعَالِي', translit: 'Al-Muta’aliy', meaning: 'Barcha nuqson va pastliklardan nihoyatda yuksak Zot', theme: 'qudrat' },
+            { num: 79, arabic: 'ٱلْبَرُّ', translit: 'Al-Barr', meaning: 'Bandalariga yaxshilik va ehsonni ko‘p qiluvchi Zot', theme: 'rahmat' },
+            { num: 80, arabic: 'ٱلتَّوَّابُ', translit: 'At-Tavvob', meaning: 'Tavbalarni ko‘plab qabul qiluvchi Zot', theme: 'magfirat' },
+            { num: 81, arabic: 'ٱلْمُنْتَقِمُ', translit: 'Al-Muntaqim', meaning: 'Zolim va gunohda bardavom kimsalardan adolat bilan intiqom oluvchi Zot', theme: 'qudrat' },
+            { num: 82, arabic: 'ٱلْعَفُوُّ', translit: 'Al-Afuvv', meaning: 'Gunohlarni butunlay o‘chirib yuboruvchi, o‘ta afv etuvchi Zot', theme: 'magfirat' },
+            { num: 83, arabic: 'ٱلرَّءُوفُ', translit: 'Ar-Ro’uf', meaning: 'Nihoyatda mehribon, shafqatli va marhamatli Zot', theme: 'rahmat' },
+            { num: 84, arabic: 'مَالِكُ ٱلْمُلْكِ', translit: 'Malikul Mulk', meaning: 'Barcha mulk va saltanatning haqiqiy Egasi', theme: 'qudrat' },
+            { num: 85, arabic: 'ذُو ٱلْجَلَالِ وَٱلْإِكْرَامِ', translit: 'Zul Jalali val Ikrom', meaning: 'Ulug‘lik, buyuklik va ikrom-karam sohibi bo‘lgan Zot', theme: 'rahmat' },
+            { num: 86, arabic: 'ٱلْمُقْسِطُ', translit: 'Al-Muqsit', meaning: 'Adolat va insof bilan hukm yurituvchi Zot', theme: 'ilm' },
+            { num: 87, arabic: 'ٱلْجَامِعُ', translit: 'Al-Jami’', meaning: 'Qiyomat kunida barcha xaloyiqni bir joyga jamlovchi Zot', theme: 'qudrat' },
+            { num: 88, arabic: 'ٱلْغَنِيُّ', translit: 'Al-G‘aniyy', meaning: 'Hech narsaga muhtoj emas, boyligi cheksiz Zot', theme: 'qudrat' },
+            { num: 89, arabic: 'ٱلْمُغْنِيُّ', translit: 'Al-Mughniy', meaning: 'Xohlagan bandasini boy-badavlat va behojat qiluvchi Zot', theme: 'rahmat' },
+            { num: 90, arabic: 'ٱلْمَانِعُ', translit: 'Al-Mani’', meaning: 'Zarar va noo‘rin narsalardan to‘suvchi, himoya qiluvchi Zot', theme: 'magfirat' },
+            { num: 91, arabic: 'ٱلضَّارُّ', translit: 'Az-Zorr', meaning: 'O‘z hikmati va adolati bilan sinov-zarar yetkazishga qodir Zot', theme: 'qudrat' },
+            { num: 92, arabic: 'ٱلنَّافِعُ', translit: 'An-Nafi’', meaning: 'Bandalariga foyda va manfaat yetkazuvchi Zot', theme: 'rahmat' },
+            { num: 93, arabic: 'ٱلنُّورُ', translit: 'An-Nur', meaning: 'Osmonlar va yerning nuri, qalblarni hidoyat nuri bilan yorituvchi Zot', theme: 'magfirat' },
+            { num: 94, arabic: 'ٱلْهَادِي', translit: 'Al-Hadiy', meaning: 'To‘g‘ri yo‘lga hidoyat qiluvchi va yo‘l ko‘rsatuvchi Zot', theme: 'magfirat' },
+            { num: 95, arabic: 'ٱلْبَدِيعُ', translit: 'Al-Badiy’', meaning: 'O‘xshashi va namunasi bo‘lmagan go‘zal maxluqotlarni yaratuvchi Zot', theme: 'qudrat' },
+            { num: 96, arabic: 'ٱلْبَاقِي', translit: 'Al-Baqiy', meaning: 'Doimiy va abadiy qoluvchi, fano topmaydigan Zot', theme: 'qudrat' },
+            { num: 97, arabic: 'ٱلْوَارِثُ', translit: 'Al-Varis', meaning: 'Barcha narsa yo‘qolganda ham yakka merosxo‘r bo‘lib qoluvchi Zot', theme: 'qudrat' },
+            { num: 98, arabic: 'ٱلرَّشِيدُ', translit: 'Ar-Roshiyd', meaning: 'To‘g‘ri va hikmatli yo‘lga boshlovchi, barcha ishlarni to‘g‘ri yo‘naltiruvchi Zot', theme: 'ilm' },
+            { num: 99, arabic: 'ٱلصَّبُورُ', translit: 'As-Sobur', meaning: 'Gunohkorlarga darhol jazo bermay, o‘ta sabrli va bardoshli Zot', theme: 'magfirat' }
+        ];
+
+        const zikrPresets = [
+            {
+                id: 'subhanalloh',
+                name: 'Subhanalloh',
+                arabic: 'سُبْحَانَ اللَّهِ',
+                translit: 'Subhanalloh',
+                meaning: 'Alloh barcha nuqson va kamchiliklardan pokdir.',
+                defaultTarget: 33
+            },
+            {
+                id: 'alhamdulillah',
+                name: 'Alhamdulillah',
+                arabic: 'الْحَمْدُ لِلَّهِ',
+                translit: 'Alhamdulillah',
+                meaning: 'Barcha hamd va maqtovlar olamlarning Robbi Allohga xosdir.',
+                defaultTarget: 33
+            },
+            {
+                id: 'allohuakbar',
+                name: 'Allohu Akbar',
+                arabic: 'اللَّهُ أَكْبَرُ',
+                translit: 'Allohu Akbar',
+                meaning: 'Alloh hamma narsadan buyuk va ulug‘dir.',
+                defaultTarget: 33
+            },
+            {
+                id: 'astaghfirulloh',
+                name: 'Astaghfirulloh',
+                arabic: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ',
+                translit: 'Astaghfirullohal Aziym',
+                meaning: 'Ulug‘ Allohdan gunohlarimni mag‘firat qilishini so‘rayman.',
+                defaultTarget: 99
+            },
+            {
+                id: 'salovat',
+                name: 'Salovat',
+                arabic: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ',
+                translit: 'Allohumma solli ‘ala Muhammadiv-va ‘ala ali Muhammad',
+                meaning: 'Allohim, Muhammad (sollallohu alayhi vasallam)ga va u zotning oilalariga salovot va salomlar yo‘lla.',
+                defaultTarget: 99
+            }
+        ];
+
+        const sacredTexts = [
+            {
+                id: 'salovati-ibrohimiya',
+                category: 'salovat',
+                badge: 'Salovat',
+                title: 'Salovati Ibrohimiya (Namozdagi salovat)',
+                arabic: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ ۝ اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ',
+                translit: 'Allohumma solli ‘ala Muhammadiv-va ‘ala ali Muhammad, kama sollayta ‘ala Ibrohiyma va ‘ala ali Ibrohiym, innaka Hamiydum-Majiyd. Allohumma barik ‘ala Muhammadiv-va ‘ala ali Muhammad, kama barokta ‘ala Ibrohiyma va ‘ala ali Ibrohiym, innaka Hamiydum-Majiyd.',
+                meaning: 'Allohim! Ibrohimga va Ibrohimning oilasiga rahmat etganing kabi, Muhammadga va Muhammadning oilasiga ham rahmat ayla! Albatta, Sen maqtovga loyiq va ulug‘ Zotsan. Allohim! Ibrohimga va Ibrohimning oilasiga barakot berganing kabi, Muhammadga va Muhammadning oilasiga ham barakot ato et! Albatta, Sen maqtovga loyiq va ulug‘ Zotsan.'
+            },
+            {
+                id: 'qisqa-salovat',
+                category: 'salovat',
+                badge: 'Salovat',
+                title: 'Qisqa va fazilatli salovat',
+                arabic: 'صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ ۝ اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ',
+                translit: 'Sollallohu alayhi vasallam. Allohumma solli va sallim va barik ‘ala nabiyyina Muhammad.',
+                meaning: 'U zotga Allohning salovoti va salomi bo‘lsin. Allohim, Payg‘ambarimiz Muhammadga salovot, salom va barakotlar yog‘dirgin.'
+            },
+            {
+                id: 'fotiha-surasi',
+                category: 'sura',
+                badge: 'Sura • 7 oyat',
+                title: 'Fotiha surasi (Qur’onning ochuvchisi)',
+                arabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ',
+                translit: 'Bismillahir Rohmanir Rohiym. Alhamdu lillahi Robbil ‘alamiyn. Ar-Rohmanir Rohiym. Maliki yavmiddiyn. Iyyaka na’budu va iyyaka nasta’iyn. Ihdinas-sirotol mustaqiym. Sirotollaziyna an’amta ‘alayhim g‘oyril mag‘zubi ‘alayhim valazzolliyn.',
+                meaning: 'Mehribon va rahmli Alloh nomi bilan (boshlayman). Barcha hamd olamlarning Robbi Allohga xosdir. U Mehribon va Rahmlidir. Jazo (Qiyomat) kunining egasidir. Sengagina ibodat qilamiz va Sendangina yordam so‘raymiz. Bizni to‘g‘ri yo‘lga hidoyat qilgin — O‘zing ne’mat bergan zotlarning yo‘liga; g‘azabga duchor bo‘lmagan va adashmaganlarning yo‘liga (boshlagin).'
+            },
+            {
+                id: 'ixlos-surasi',
+                category: 'sura',
+                badge: 'Sura • 4 oyat',
+                title: 'Ixlos surasi (Tavhid surasi)',
+                arabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',
+                translit: 'Bismillahir Rohmanir Rohiym. Qul huvallohu ahad. Allohus-somad. Lam yalid va lam yulad. Va lam yakul-lahu kufuvan ahad.',
+                meaning: 'Mehribon va rahmli Alloh nomi bilan. (Ey Muhammad,) ayting: «U — Alloh yagonadir. Alloh behojat, (lekin) hojatbarordir. U tug‘magan va tug‘ilmagan ham. Shuningdek, Unga teng biror zot yo‘qdir».'
+            },
+            {
+                id: 'falaq-surasi',
+                category: 'sura',
+                badge: 'Sura • 5 oyat',
+                title: 'Falaq surasi (Panoh so‘rash)',
+                arabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ',
+                translit: 'Bismillahir Rohmanir Rohiym. Qul a’uzu birobbil falaq. Min sharri ma xolaq. Va min sharri g‘osiqin iza vaqob. Va min sharrin-naffasati fil ‘uqod. Va min sharri hasidin iza hasad.',
+                meaning: 'Mehribon va rahmli Alloh nomi bilan. Ayting: «Tong Robbidan panoh so‘rayman — U yaratgan narsalarning yomonligidan, zulmatga cho‘mgan tunning yomonligidan, tugunchalarga dam soluvchi (sehrgar)larning yomonligidan hamda hasadchining hasadi yomonligidan (panoh so‘rayman)».'
+            },
+            {
+                id: 'nos-surasi',
+                category: 'sura',
+                badge: 'Sura • 6 oyat',
+                title: 'Nos surasi (Insonlar Robbidan panoh)',
+                arabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ',
+                translit: 'Bismillahir Rohmanir Rohiym. Qul a’uzu birobin-nas. Malikin-nas. Ilahin-nas. Min sharril vasvasil xonnas. Allaziy yuvasvisu fiy sudurin-nas. Minal jinnati van-nas.',
+                meaning: 'Mehribon va rahmli Alloh nomi bilan. Ayting: «Insonlarning Robbidan, insonlarning Podshohidan, insonlarning Ilohidan (panoh so‘rayman) — yashirinib, ko‘rinib turuvchi vasvasachi (shayton)ning yomonligidan; u insonlarning dillariga vasvasa solur; (o‘zi) jinlar va insonlardandir».'
+            }
+        ];
+
+        const domlaVideos = [
+            {
+                title: 'Qalbingiz orom olsin — Eng go‘zal ma’ruzalar to‘plami',
+                topic: 'Qalb xotirjamligi va zikr',
+                duration: 'Ma’naviy suhbat',
+                description: 'Inson qalbi faqat Allohni zikr qilish bilan orom topishi, dunyo tashvishlari oldida sabr va shukr qilish fazilatlari haqida.',
+                url: 'https://www.youtube.com/watch?v=Nj0tIORXW9I'
+            },
+            {
+                title: 'Eng go‘zal qissalar to‘plami — Shayx Nuriddin hoji domla',
+                topic: 'Ibratli qissalar',
+                duration: 'Tarbiyaviy dars',
+                description: 'Payg‘ambarlar va solih zotlar hayotidan olingan ibratli voqealar orqali imonni mustahkamlash va go‘zal xulq kasb etish.',
+                url: 'https://www.youtube.com/watch?v=HaYaCRY74wE'
+            },
+            {
+                title: 'Qur’onda kelgan go‘zal qissalar va ularning hikmati',
+                topic: 'Qur’on ma’rifati',
+                duration: 'Tafsiriy suhbat',
+                description: 'Qur’oni Karim oyatlaridagi chuqur hikmatlar, bandaning Robbi bilan bog‘lanishi va duoning ijobat shartlari haqida.',
+                url: 'https://www.youtube.com/watch?v=DGCdO63YzK0'
+            },
+            {
+                title: 'Ibodat, zikr va hayotiy masalalar haqida muhim nasihat',
+                topic: 'Ibodat va taqvo',
+                duration: 'Juma mav’izasi',
+                description: 'Kundalik hayotda ibodatga e’tiborli bo‘lish, halol luqma va ota-onaga yaxshilik qilishning dunyo va oxiratdagi samaralari.',
+                url: 'https://www.youtube.com/watch?v=tDaNjVzPwtY'
+            },
+            {
+                title: 'G‘am-tashvish va sinovlar paytida sabr hamda duo',
+                topic: 'Oila va sabr',
+                duration: 'Hayotiy masala',
+                description: 'Oilaviy xotirjamlik, ayollar va erkaklarning o‘zaro hurmati, qiyinchilik kelganda tushkunlikka tushmasdan Allohga tavakkul qilish.',
+                url: 'https://www.youtube.com/watch?v=bGrkfb-kttw'
+            }
+        ];
+
+        const spiritualTopics = [
+            {
+                question: '1. Zikrning qalbga ta’siri va kundalik tartibi qanday bo‘lishi kerak?',
+                answer: 'Shayx Nuriddin hoji domla ta’kidlashlaricha, zikr — mo‘min qalbining ozuqasidir. Qur’oni Karimda: «Ogoh bo‘lingizkim, Allohni zikr qilish bilan qalblar orom olur» (Ra’d surasi, 28-oyat) deb marhamat qilingan. Har bir namozdan so‘ng 33 martadan Subhanalloh, Alhamdulillah, Allohu Akbar deyish hamda yurgan-turganda istig‘for va salovatni ko‘paytirish insonni g‘am-anduhdan xalos etadi.'
+            },
+            {
+                question: '2. Salovat aytishning fazilati nimada?',
+                answer: 'Payg‘ambarimiz Muhammad sollallohu alayhi vasallamga bir marta salovat aytgan kishiga Alloh taolo o‘n marta rahmat yog‘diradi, o‘nta gunohini o‘chiradi va darajasini o‘n barobar ko‘taradi. Ayniqsa juma kunlari va duodan oldin salovat aytish duolarning ijobat bo‘lishiga eng katta vositadir.'
+            },
+            {
+                question: '3. Oilada baraka va totuvlik bo‘lishi uchun nimalarga e’tibor berish lozim?',
+                answer: 'Domlaning oila masalalariga bag‘ishlangan suhbatlarida o‘zaro mehr-oqibat, shirinso‘zlik, kechirimli bo‘lish va xonadonda Qur’on tilovati hamda zikrning doimiy bo‘lishi asosiy omil sifatida ko‘rsatiladi. Oila a’zolarining bir-biriga yaxshi muomalada bo‘lishi sunnat amaldir.'
+            },
+            {
+                question: '4. Qalb pokligi va kechirimlilik haqida qanday nasihatlar berilgan?',
+                answer: 'Qalbni hasad, gina-kudurat va kibrdan tozalash ibodatlarning halovatini topishga yordam beradi. Boshqalarning xatosini kechira olgan bandani Alloh taolo ham Qiyomat kuni mag‘firat qiladi. Har kecha uxlashdan oldin barcha mo‘minlarni kechirib, istig‘for aytib yotish solihlarning odatidir.'
+            }
+        ];
+
+        // ==========================================
+        // 2. STATE MANAGEMENT
+        // ==========================================
+        let state = {
+            activeTab: 'tasbih',
+            currentZikrId: 'subhanalloh',
+            customZikr: null,
+            count: 0,
+            target: 33,
+            completedRounds: 0,
+            totalCount: 0,
+            historyStack: [],
+            feedbackEnabled: true,
+            textFilter: 'all',
+            asmaTheme: 'all'
+        };
+
+        // Load saved progress from localStorage safely
+        function loadSavedState() {
+            try {
+                const saved = localStorage.getItem('zikrAppState_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state.currentZikrId = parsed.currentZikrId || 'subhanalloh';
+                    state.customZikr = parsed.customZikr || null;
+                    state.count = Number(parsed.count) || 0;
+                    state.target = parsed.target !== undefined ? Number(parsed.target) : 33;
+                    state.completedRounds = Number(parsed.completedRounds) || 0;
+                    state.totalCount = Number(parsed.totalCount) || 0;
+                    state.historyStack = Array.isArray(parsed.historyStack) ? parsed.historyStack.slice(-25) : [];
+                    state.feedbackEnabled = parsed.feedbackEnabled !== undefined ? Boolean(parsed.feedbackEnabled) : true;
+                }
+            } catch (e) {
+                console.warn('Saqlangan ma’lumotlarni o‘qishda xatolik:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('zikrAppState_v1', JSON.stringify({
+                    currentZikrId: state.currentZikrId,
+                    customZikr: state.customZikr,
+                    count: state.count,
+                    target: state.target,
+                    completedRounds: state.completedRounds,
+                    totalCount: state.totalCount,
+                    historyStack: state.historyStack.slice(-25),
+                    feedbackEnabled: state.feedbackEnabled
+                }));
+            } catch (e) {
+                console.warn('Saqlashda xatolik:', e);
+            }
+        }
+
+        function getActiveZikrObject() {
+            if (state.currentZikrId === 'custom' && state.customZikr) {
+                return state.customZikr;
+            }
+            return zikrPresets.find(z => z.id === state.currentZikrId) || zikrPresets[0];
+        }
+
+        function pushHistorySnapshot() {
+            state.historyStack.push({
+                count: state.count,
+                completedRounds: state.completedRounds,
+                totalCount: state.totalCount
+            });
+            if (state.historyStack.length > 25) {
+                state.historyStack.shift();
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('zikrAppState_v1', JSON.stringify({
+                    currentZikrId: state.currentZikrId,
+                    count: state.count,
+                    target: state.target,
+                    completedRounds: state.completedRounds,
+                    totalCount: state.totalCount,
+                    feedbackEnabled: state.feedbackEnabled
+                }));
+            } catch (e) {
+                console.warn('Saqlashda xatolik:', e);
+            }
+        }
+
+        // ==========================================
+        // 3. SOUND & HAPTIC FEEDBACK (Tone.js)
+        // ==========================================
+        let synth = null;
+
+        function playTasbihSound(isRoundComplete = false) {
+            if (!state.feedbackEnabled) return;
+
+            // Haptic vibration on mobile devices
+            if (navigator.vibrate) {
+                navigator.vibrate(isRoundComplete ? [80, 50, 120] : 25);
+            }
+
+            try {
+                if (typeof Tone !== 'undefined') {
+                    if (Tone.context.state !== 'running') {
+                        Tone.start();
+                    }
+                    if (!synth) {
+                        synth = new Tone.Synth({
+                            oscillator: { type: 'sine' },
+                            envelope: { attack: 0.005, decay: 0.08, sustain: 0, release: 0.08 }
+                        }).toDestination();
+                        synth.volume.value = -12;
+                    }
+                    if (isRoundComplete) {
+                        // Gentle harmonic chime for target completion
+                        synth.triggerAttackRelease('E5', '16n');
+                        setTimeout(() => synth.triggerAttackRelease('A5', '8n'), 110);
+                    } else {
+                        // Soft wooden/bead click tone
+                        synth.triggerAttackRelease('C5', '32n');
+                    }
+                }
+            } catch (err) {
+                // Ignore audio context restrictions if blocked
+            }
+        }
+
+        function toggleFeedback() {
+            state.feedbackEnabled = !state.feedbackEnabled;
+            updateFeedbackUI();
+            saveState();
+            showToast(state.feedbackEnabled ? 'Ovoz va tebranish yoqildi' : 'Ovoz va tebranish o‘chirildi');
+        }
+
+        function updateFeedbackUI() {
+            const iconOn = document.getElementById('icon-sound-on');
+            const iconOff = document.getElementById('icon-sound-off');
+            const label = document.getElementById('feedback-label');
+            if (state.feedbackEnabled) {
+                iconOn.classList.remove('hidden');
+                iconOff.classList.add('hidden');
+                label.textContent = 'Ovoz: Yoniq';
+            } else {
+                iconOn.classList.add('hidden');
+                iconOff.classList.remove('hidden');
+                label.textContent = 'Ovoz: O‘chiq';
+            }
+        }
+
+        // ==========================================
+        // 4. TOAST NOTIFICATION & CLIPBOARD HELPER
+        // ==========================================
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-emerald-950 text-cream-50 border border-gold-500/60 px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto';
+            toast.innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-gold-400"></span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        function copyTextToClipboard(text, title) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`«${title}» nusxalandi`);
+            } catch (err) {
+                showToast('Nusxalashda xatolik yuz berdi');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // ==========================================
+        // 5. NAVIGATION TABS LOGIC
+        // ==========================================
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+
+            // Hide all sections
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            // Show active section
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+
+            // Update tab button styles
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('bg-gold-500', 'text-emerald-950', 'font-semibold', 'shadow-md');
+                btn.classList.add('text-emerald-100', 'font-medium', 'hover:bg-emerald-800/60');
+                btn.setAttribute('aria-selected', 'false');
+            });
+
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove('text-emerald-100', 'font-medium', 'hover:bg-emerald-800/60');
+            activeBtn.classList.add('bg-gold-500', 'text-emerald-950', 'font-semibold', 'shadow-md');
+            activeBtn.setAttribute('aria-selected', 'true');
+        }
+
+        // ==========================================
+        // 6. TASBIH RENDER & INTERACTION LOGIC
+        // ==========================================
+        function renderZikrPresets() {
+            const listContainer = document.getElementById('zikr-presets-list');
+            const items = state.customZikr ? [state.customZikr, ...zikrPresets] : zikrPresets;
+
+            listContainer.innerHTML = items.map(zikr => {
+                const isActive = zikr.id === state.currentZikrId;
+                return `
+                    <button onclick="selectZikr('${zikr.id}')"
+                        class="w-full text-left p-4 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-3 ${
+                            isActive
+                                ? 'bg-emerald-900 text-white border-emerald-900 shadow-md'
+                                : 'bg-cream-50/70 hover:bg-cream-100 text-slate-800 border-cream-200'
+                        }">
+                        <div>
+                            <div class="font-bold text-sm sm:text-base ${isActive ? 'text-gold-400' : 'text-emerald-950'}">${zikr.name}</div>
+                            <div class="text-xs mt-0.5 line-clamp-1 ${isActive ? 'text-emerald-100/80' : 'text-slate-500'}">${zikr.meaning}</div>
+                        </div>
+                        <div class="arabic-text text-xl sm:text-2xl font-bold shrink-0 ${isActive ? 'text-white' : 'text-emerald-900'}">
+                            ${zikr.arabic}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectZikr(zikrId) {
+            if (zikrId === 'custom') {
+                if (!state.customZikr) return;
+                state.currentZikrId = 'custom';
+            } else {
+                const selected = zikrPresets.find(z => z.id === zikrId);
+                if (!selected) return;
+                state.currentZikrId = zikrId;
+            }
+            state.count = 0;
+            state.historyStack = [];
+            cancelReset();
+            renderZikrPresets();
+            updateTasbihDisplay();
+            saveState();
+        }
+
+        function setAsmaAsActiveDhikr(num) {
+            const nameItem = asmaulHusnaList.find(item => item.num === num);
+            if (!nameItem) return;
+
+            state.customZikr = {
+                id: 'custom',
+                name: `${nameItem.num}. ${nameItem.translit}`,
+                arabic: `يَا ${nameItem.arabic}`,
+                translit: `Yo ${nameItem.translit}`,
+                meaning: nameItem.meaning,
+                defaultTarget: 99
+            };
+            state.currentZikrId = 'custom';
+            state.count = 0;
+            state.target = 99;
+            state.historyStack = [];
+            cancelReset();
+            switchTab('tasbih');
+            renderZikrPresets();
+            updateTargetButtonsUI();
+            updateTasbihDisplay();
+            saveState();
+            showToast(`«${nameItem.translit}» faol zikr sifatida tanlandi`);
+        }
+
+        function setTarget(newTarget) {
+            state.target = newTarget;
+            if (newTarget > 0 && state.count >= newTarget) {
+                state.count = 0;
+            }
+            const customInput = document.getElementById('custom-target-input');
+            if (customInput && [33, 99, 100, 0].includes(newTarget)) {
+                customInput.value = '';
+            }
+            updateTargetButtonsUI();
+            updateTasbihDisplay();
+            saveState();
+        }
+
+        function applyCustomTarget() {
+            const input = document.getElementById('custom-target-input');
+            if (!input) return;
+            const val = parseInt(input.value, 10);
+            if (isNaN(val) || val < 1 || val > 100000) {
+                showToast('1 dan 100 000 gacha bo‘lgan son kiriting');
+                return;
+            }
+            state.target = val;
+            if (state.count >= val) {
+                state.count = 0;
+            }
+            updateTargetButtonsUI();
+            updateTasbihDisplay();
+            saveState();
+            showToast(`Maqsad ${val} ga o‘rnatildi`);
+        }
+
+        function updateTargetButtonsUI() {
+            [33, 99, 100, 0].forEach(val => {
+                const btn = document.getElementById(`target-${val}`);
+                if (!btn) return;
+                if (state.target === val) {
+                    btn.className = 'target-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-900 text-white transition';
+                } else {
+                    btn.className = 'target-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-cream-200 transition';
+                }
+            });
+            const customInput = document.getElementById('custom-target-input');
+            if (customInput && ![33, 99, 100, 0].includes(state.target)) {
+                customInput.value = state.target;
+            }
+        }
+
+        function incrementTasbih() {
+            pushHistorySnapshot();
+            state.count += 1;
+            state.totalCount += 1;
+
+            let roundCompleted = false;
+            if (state.target > 0 && state.count >= state.target) {
+                state.completedRounds += 1;
+                roundCompleted = true;
+                showToast(`MashaAlloh! ${state.target} talik zikr davrasi yakunlandi.`);
+                setTimeout(() => {
+                    state.count = 0;
+                    updateTasbihDisplay();
+                    saveState();
+                }, 350);
+            }
+
+            playTasbihSound(roundCompleted);
+            updateTasbihDisplay();
+            saveState();
+        }
+
+        function decrementTasbih() {
+            if (state.count <= 0 && state.totalCount <= 0) return;
+            pushHistorySnapshot();
+            if (state.count > 0) {
+                state.count -= 1;
+            }
+            if (state.totalCount > 0) {
+                state.totalCount -= 1;
+            }
+            updateTasbihDisplay();
+            saveState();
+        }
+
+        function undoLastCount() {
+            if (state.historyStack.length === 0) {
+                showToast('Qaytarish uchun oxirgi amal topilmadi');
+                return;
+            }
+            const prev = state.historyStack.pop();
+            state.count = prev.count;
+            state.completedRounds = prev.completedRounds;
+            state.totalCount = prev.totalCount;
+            updateTasbihDisplay();
+            saveState();
+            showToast('Oxirgi o‘zgarish qaytarildi');
+        }
+
+        function updateTasbihDisplay() {
+            const zikr = getActiveZikrObject();
+            document.getElementById('active-zikr-arabic').textContent = zikr.arabic;
+            document.getElementById('active-zikr-translit').textContent = zikr.translit;
+            document.getElementById('active-zikr-meaning').textContent = zikr.meaning;
+
+            document.getElementById('tasbih-count').textContent = state.count;
+            document.getElementById('tasbih-target-display').textContent = state.target > 0 ? `/ ${state.target}` : '∞ Cheksiz';
+            document.getElementById('completed-rounds').textContent = state.completedRounds;
+            document.getElementById('total-zikr-count').textContent = state.totalCount;
+
+            const circle = document.getElementById('progress-circle');
+            const circumference = 326.72;
+            if (state.target > 0) {
+                const progress = Math.min(state.count / state.target, 1);
+                const offset = circumference - progress * circumference;
+                circle.style.strokeDashoffset = offset;
+            } else {
+                const modProgress = (state.count % 100) / 100;
+                circle.style.strokeDashoffset = circumference - modProgress * circumference;
+            }
+        }
+
+        function openResetConfirm() {
+            document.getElementById('reset-confirm-bar').classList.remove('hidden');
+        }
+
+        function cancelReset() {
+            document.getElementById('reset-confirm-bar').classList.add('hidden');
+        }
+
+        function confirmReset() {
+            pushHistorySnapshot();
+            state.count = 0;
+            cancelReset();
+            updateTasbihDisplay();
+            saveState();
+            showToast('Joriy tasbeh hisobi nolga tushirildi');
+        }
+
+        // ==========================================
+        // 6B. ALLOHNING 99 GO'ZAL ISMI RENDER LOGIC
+        // ==========================================
+        function setAsmaTheme(theme) {
+            state.asmaTheme = theme;
+            ['all', 'rahmat', 'qudrat', 'ilm', 'magfirat'].forEach(t => {
+                const btn = document.getElementById(`asma-theme-${t}`);
+                if (!btn) return;
+                if (t === theme) {
+                    btn.className = 'asma-theme-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-900 text-white transition';
+                } else {
+                    btn.className = 'asma-theme-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cream-100 text-slate-700 hover:bg-cream-200 transition';
+                }
+            });
+            renderAsmaulHusna();
+        }
+
+        function renderAsmaulHusna() {
+            const grid = document.getElementById('asma-grid');
+            const badge = document.getElementById('asma-count-badge');
+            const searchInput = document.getElementById('asma-search-input');
+            const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+
+            const themeLabels = {
+                rahmat: 'Rahmat',
+                qudrat: 'Qudrat',
+                ilm: 'Ilm',
+                magfirat: 'Mag‘firat'
+            };
+
+            const filtered = asmaulHusnaList.filter(item => {
+                const matchesTheme = state.asmaTheme === 'all' || item.theme === state.asmaTheme;
+                if (!matchesTheme) return false;
+                if (!q) return true;
+                return (
+                    String(item.num) === q ||
+                    item.arabic.toLowerCase().includes(q) ||
+                    item.translit.toLowerCase().includes(q) ||
+                    item.meaning.toLowerCase().includes(q)
+                );
+            });
+
+            if (badge) {
+                badge.textContent = `${filtered.length} ta ism ko‘rsatilmoqda`;
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-8 text-center border border-cream-200">
+                        <p class="text-sm font-semibold text-emerald-950">Qidiruv bo‘yicha ism topilmadi</p>
+                        <p class="text-xs text-slate-500 mt-1">Boshqa so‘z yoki raqam kiriting yoki «Barchasi (99)» tugmasini bosing.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => `
+                <article class="bg-white rounded-3xl p-5 shadow-sm border border-cream-200 hover:border-gold-500/60 transition-all flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-emerald-900 text-gold-400 text-xs font-bold">
+                                ${item.num}
+                            </span>
+                            <span class="px-2.5 py-1 rounded-full bg-cream-100 text-emerald-900 text-[11px] font-semibold border border-cream-200">
+                                ${themeLabels[item.theme] || 'Asmaul Husna'}
+                            </span>
+                        </div>
+
+                        <div class="bg-cream-50 rounded-2xl p-3.5 border border-cream-200 text-center mb-3">
+                            <p class="arabic-text text-3xl font-bold text-emerald-950">${item.arabic}</p>
+                        </div>
+
+                        <h3 class="text-base font-bold text-emerald-950">${item.translit}</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-1">${item.meaning}</p>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-3 border-t border-cream-200">
+                        <button onclick="setAsmaAsActiveDhikr(${item.num})"
+                            class="flex-1 px-3 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-semibold transition">
+                            Zikrga tanlash
+                        </button>
+                        <button onclick="copyAsmaByNum(${item.num})"
+                            class="px-3 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 text-xs font-semibold border border-cream-200 transition">
+                            Nusxalash
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function copyAsmaByNum(num) {
+            const item = asmaulHusnaList.find(entry => entry.num === num);
+            if (!item) return;
+            const formatted = `${item.num}. ${item.arabic} — ${item.translit}\nMa’nosi: ${item.meaning}`;
+            copyTextToClipboard(formatted, `${item.num}. ${item.translit}`);
+        }
+
+        // ==========================================
+        // 7. SALOVATLAR & SURALAR RENDER LOGIC
+        // ==========================================
+        function filterTexts(category) {
+            state.textFilter = category;
+            ['all', 'salovat', 'sura'].forEach(cat => {
+                const btn = document.getElementById(`filter-${cat}`);
+                if (cat === category) {
+                    btn.className = 'filter-pill px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-900 text-white transition';
+                } else {
+                    btn.className = 'filter-pill px-4 py-2 rounded-xl text-xs font-semibold bg-cream-100 text-slate-700 hover:bg-cream-200 transition';
+                }
+            });
+            renderSacredTexts();
+        }
+
+        function renderSacredTexts() {
+            const grid = document.getElementById('texts-grid');
+            const filtered = state.textFilter === 'all'
+                ? sacredTexts
+                : sacredTexts.filter(item => item.category === state.textFilter);
+
+            grid.innerHTML = filtered.map(item => {
+                const fullCopyText = `${item.title}\n\n${item.arabic}\n\nO‘qilishi: ${item.translit}\n\nMa’nosi: ${item.meaning}`;
+                // Escape quotes safely for inline handler
+                const safeTitle = item.title.replace(/'/g, "\\'");
+                return `
+                    <article class="bg-white rounded-3xl p-6 shadow-sm border border-cream-200 hover:border-gold-500/50 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold ${
+                                    item.category === 'salovat'
+                                        ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                                        : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                }">${item.badge}</span>
+                                <button onclick="copyById('${item.id}')"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-cream-100 hover:bg-cream-200 text-slate-700 transition"
+                                    title="Matnni nusxalash">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                    <span>Nusxalash</span>
+                                </button>
+                            </div>
+
+                            <h3 class="font-serif text-lg sm:text-xl font-bold text-emerald-950 mb-4">${item.title}</h3>
+
+                            <!-- Arabic Box -->
+                            <div class="bg-cream-50 rounded-2xl p-4 sm:p-5 border border-cream-200 mb-4">
+                                <p class="arabic-text text-2xl sm:text-3xl text-emerald-950 text-right">${item.arabic}</p>
+                            </div>
+
+                            <!-- Transliteration -->
+                            <div class="mb-3">
+                                <span class="text-[11px] uppercase tracking-wider font-bold text-gold-600 block mb-1">O‘qilishi (Transkripsiya):</span>
+                                <p class="text-sm font-medium text-slate-800 italic leading-relaxed">${item.translit}</p>
+                            </div>
+                        </div>
+
+                        <!-- Uzbek Meaning -->
+                        <div class="pt-3 border-t border-cream-200 mt-2">
+                            <span class="text-[11px] uppercase tracking-wider font-bold text-emerald-800 block mb-1">Ma’nosi:</span>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${item.meaning}</p>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function copyById(id) {
+            const item = sacredTexts.find(t => t.id === id);
+            if (!item) return;
+            const text = `${item.title}\n\n${item.arabic}\n\nO‘qilishi:\n${item.translit}\n\nMa’nosi:\n${item.meaning}`;
+            copyTextToClipboard(text, item.title);
+        }
+
+        // ==========================================
+        // 8. DOMLA MA'RUZALARI & Q&A RENDER LOGIC
+        // ==========================================
+        function renderDomlaSection() {
+            // Render Videos
+            const videosGrid = document.getElementById('videos-grid');
+            videosGrid.innerHTML = domlaVideos.map(video => `
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-cream-200 hover:shadow-md hover:border-gold-500/50 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">${video.topic}</span>
+                            <span class="text-xs text-slate-400 font-medium">${video.duration}</span>
+                        </div>
+                        <h4 class="font-serif text-lg font-bold text-emerald-950 mb-2 leading-snug">${video.title}</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5">${video.description}</p>
+                    </div>
+                    <a href="${video.url}" target="_blank" rel="noopener noreferrer"
+                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                        <svg class="w-4 h-4 text-gold-400" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                        <span>YouTube’da tinglash</span>
+                    </a>
+                </div>
+            `).join('');
+
+            // Render Accordion Q&A
+            const accordion = document.getElementById('qa-accordion');
+            accordion.innerHTML = spiritualTopics.map((item, idx) => `
+                <div class="border border-cream-200 rounded-2xl overflow-hidden bg-cream-50/50">
+                    <button onclick="toggleAccordion(${idx})"
+                        class="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-cream-100 transition">
+                        <span class="font-semibold text-sm sm:text-base text-emerald-950">${item.question}</span>
+                        <svg id="acc-icon-${idx}" class="w-5 h-5 text-gold-600 shrink-0 transform transition-transform duration-200 ${idx === 0 ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div id="acc-body-${idx}" class="px-5 pb-4 text-xs sm:text-sm text-slate-700 leading-relaxed border-t border-cream-200/70 pt-3 ${idx === 0 ? '' : 'hidden'}">
+                        ${item.answer}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleAccordion(index) {
+            const body = document.getElementById(`acc-body-${index}`);
+            const icon = document.getElementById(`acc-icon-${index}`);
+            const isHidden = body.classList.contains('hidden');
+            if (isHidden) {
+                body.classList.remove('hidden');
+                icon.classList.add('rotate-180');
+            } else {
+                body.classList.add('hidden');
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        // ==========================================
+        // 9. INITIALIZATION ON WINDOW LOAD
+        // ==========================================
+        window.onload = function () {
+            loadSavedState();
+            renderZikrPresets();
+            updateTargetButtonsUI();
+            updateFeedbackUI();
+            updateTasbihDisplay();
+            renderAsmaulHusna();
+            renderSacredTexts();
+            renderDomlaSection();
+
+            // Support Spacebar / Enter shortcut when on Tasbih tab for effortless counting
+            document.addEventListener('keydown', function (e) {
+                const isInputFocused = ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName);
+                if (state.activeTab === 'tasbih' && e.code === 'Space' && !isInputFocused && document.activeElement.tagName !== 'BUTTON') {
+                    e.preventDefault();
+                    incrementTasbih();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
